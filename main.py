@@ -1,0 +1,33 @@
+import Levenshtein
+import email
+from email import policy
+from email.parser import BytesParser
+from email.utils import parseaddr
+
+def greeting():
+    name = r"""
+      _____ _               _   _  _____                      
+     / ____| |             | | (_)/ ____|                     
+    | (___ | | _____ _ __  | |_ _| (___   ___ ___  _ __ ___  
+     \___ \| |/ / _ \ '_ \ | __| |\___ \ / __/ _ \| '__/ _ \ 
+     ____) |   <  __/ |_) || |_| |____) | (_| (_) | | |  __/ 
+    |_____/|_|\_\___| .__/  \__|_|_____/ \___\___/|_|  \___| 
+                     | |                                      
+                     |_|                                      
+
+                         SkeptiScore
+                         (c) 2026 Matthew Vrbka, MIT License
+    """
+
+    print(name)
+
+# TODO: create email parsing code to scan for phishing techniques
+def main():
+    print("Enter the file name of the email you would like to check: ")
+    file_name = input()
+    print()
+    print("SkeptiScore will now check the email for suspicious contents. Please wait.")
+
+if __name__ == "__main__":
+    greeting()
+    main()
