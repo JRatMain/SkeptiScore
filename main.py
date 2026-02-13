@@ -1,5 +1,8 @@
+# determine how close a sender is to a well-known name
 import Levenshtein
+# Python email module to read emails. It's also possible to make them, but this won't be necessary here.
 import email
+# Tools to extract email info
 from email import policy
 from email.parser import BytesParser
 from email.utils import parseaddr
