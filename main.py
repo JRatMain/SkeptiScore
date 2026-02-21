@@ -27,9 +27,12 @@ def greeting():
 # TODO: create email parsing code to scan for phishing techniques
 def main():
     print("Enter the file name of the email you would like to check: ")
-    file_name = input()
+    file_name = open(input(), 'r')
     print()
-    print("SkeptiScore will now check the email for suspicious contents. Please wait.")
+    print("SkeptiScore will now check the email for suspicious contents. Please wait...")
+    print("Checking sender identity...")
+    print(file_name) #testing
+
 
 if __name__ == "__main__":
     greeting()
