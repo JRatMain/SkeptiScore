@@ -25,31 +25,66 @@ def greeting():
     print(name)
 
 # TODO: create email parsing code to scan for phishing techniques
-def check_sender(file_name):
+def check_sender(file_name, indicators):
     score = 0
     return score
 
 
-def check_message(file_name):
+def check_message(file_name, indicators):
     pass
-    score = 0
+    score = 0.0
     return score
 
+def not_sus(indicators):
+    print("It is unlikely this message is suspicious. Here are some possible indicators:")
+    for indicator in indicators:
+        if len(indicator) == 0:
+            print("No indicators of suspicious messages were found.")
+            break
+        print(indicator)
 
-def show_results(score1, score2):
-    pass
+
+def maybe_sus(indicators):
+    print("The message has some suspicious qualities. Here are some possible indicators:")
+    for indicator in indicators:
+        print(indicator)
+
+
+def very_sus(indicators):
+    print("This message is likely very suspicious. Here are some possible indicators:")
+    print()
+    for indicator in indicators:
+        print(indicator)
+
+
+def show_results(final_score, indicators):
+    print()
+    print("RESULTS:")
+    if final_score <= 2.0:
+        not_sus(indicators)
+    elif final_score <= 5.0:
+        maybe_sus(indicators)
+    elif final_score > 5.0:
+        very_sus(indicators)
 
 
 def main():
     print("Enter the file name of the email you would like to check: ")
     file_name = open(input(), 'r')
+    indicators = []
     print()
     print("SkeptiScore will now check the email for suspicious contents. Please wait...")
     print("Checking sender identity...")
     print(file_name) #testing
-    score1 = check_sender(file_name)
+    score1 = check_sender(file_name, indicators)
+    print("Done.")
+    print("Checking message contents...")
+    score2 = check_message(file_name, indicators)
+    print("Done.")
     score2 = check_message(file_name)
-    show_results(score1, score2)
+    final_score = score1 + score2
+    print("Determining final results...")
+    show_results(final_score, indicators)
 
 
 if __name__ == "__main__":
