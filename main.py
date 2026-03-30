@@ -81,7 +81,7 @@ def main():
     print("Checking message contents...")
     score2 = check_message(file_name, indicators)
     print("Done.")
-    score2 = check_message(file_name)
+    score2 = check_message(file_name, indicators)
     final_score = score1 + score2
     print("Determining final results...")
     show_results(final_score, indicators)
