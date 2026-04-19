@@ -30,8 +30,10 @@ def greeting():
     # see the MIT license for more information.
 
 def get_domain(addr):
-    pass
+    return addr.rsplit("@", 1)[-1].strip().lower()
 
+def normalize_name(name):
+    return "".join(character for character in name.lower() if character.isalnum())
 # First loads the sender address to compare it to a dictionary of known companies. If none match
 # It will add 2.0 to the score with a message of "unkown domain/sender"
 # The Levenshtein distance will be calculated as well; minor differences in the message will give it a higher score
