@@ -1,13 +1,13 @@
 # determine how close a sender is to a well-known name
 
 
-
 import Levenshtein
 # Python email module to read emails. It's also possible to make them, but this won't be necessary here.
 # Tools to extract email info
 from email import policy
 from email.parser import BytesParser
 from email.utils import parseaddr
+
 
 def greeting():
     name = r"""
@@ -29,11 +29,15 @@ def greeting():
     # I will not be held responsible for any damage that may be caused by misuse of this program;
     # see the MIT license for more information.
 
+
 def get_domain(addr):
     return addr.rsplit("@", 1)[-1].strip().lower()
 
+
 def normalize_name(name):
     return "".join(character for character in name.lower() if character.isalnum())
+
+
 # First loads the sender address to compare it to a dictionary of known companies. If none match
 # It will add 2.0 to the score with a message of "unkown domain/sender"
 # The Levenshtein distance will be calculated as well; minor differences in the message will give it a higher score
@@ -49,11 +53,12 @@ def check_sender(message, indicators):
         "amazon": ["amazon.com", "amazonaws.com"],
         "apple": ["apple.com", "icloud.com"],
     }
-    from_name, from_addr =  parseaddr(message.get("From", ""))
+    from_name, from_addr = parseaddr(message.get("From", ""))
 
     from_domain = get_domain(from_addr)
 
     return score
+
 
 # Checks the message for words that imply urgency. If any are detected, it immediately adds to the
 # total score.
@@ -61,6 +66,7 @@ def check_message(file_name, indicators):
     pass
     score = 0.0
     return score
+
 
 # Messages that are unlikely to be spam/phishing attacks. Credibility may vary
 def not_sus(indicators):
@@ -71,12 +77,14 @@ def not_sus(indicators):
             break
         print(indicator)
 
+
 # Messages that have suspicious attributes (domain mismatch, urgent language, etc)
 # Again, credibility may vary; it might be real, it might not.
 def maybe_sus(indicators):
     print("The message has some suspicious qualities. Here are some possible indicators:")
     for indicator in indicators:
         print(indicator)
+
 
 # Messages that have too many suspicious attributes to ignore (
 def very_sus(indicators):
@@ -96,9 +104,11 @@ def show_results(final_score, indicators):
     elif final_score > 5.0:
         very_sus(indicators)
 
+
 def load_msg(file_name):
     with open(file_name, "rb") as msg:
         return BytesParser(policy=policy.default).parse(msg)
+
 
 def main():
     print("Enter the file name of the email you would like to check: ")
@@ -108,7 +118,7 @@ def main():
     print()
     print("SkeptiScore will now check the email for suspicious contents. Please wait...")
     print("Checking sender identity...")
-    print(file_name) #testing
+    print(file_name)  #testing
     score1 = check_sender(message, indicators)
     print("Done.")
     print("Checking message contents...")
