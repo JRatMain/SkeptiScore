@@ -7,6 +7,8 @@ from email import policy
 from email.parser import BytesParser
 from email.utils import parseaddr
 
+from bs4 import BeautifulSoup
+import Levenshtein
 
 def greeting():
     name = r"""
@@ -56,9 +58,9 @@ def check_sender(message, indicators):
 
     from_domain = get_domain(from_addr)
 
-    return score
+    return score, indicators
 
-
+# extracts body information from the email message
 def extract_body(file_name):
     if file_name.is_multipart():
         for part in file_name.walk():  # line autocomplete from pycharm is very helpful here!
@@ -70,19 +72,30 @@ def extract_body(file_name):
             if content_type == "text/plain":
                 return part.getcontent()
             if content_type == "text/html":
-                text = BeautifulSoup()
+                html = part.getcontent()
+                text = BeautifulSoup(html, "html.parser").get_text()
+                return text
+    else:
+        return file_name.get_content()
+    return None
+
+
 # Checks the message for words that imply urgency. If any are detected, it immediately adds to the
 # total score.
 def check_message(file_name, indicators):
+    score = 0.0
     implications = { #list of words that imply urgency
-        ["immediately", "urgent", "asap", "now", "instantly",
+        "words": ["immediately", "urgent", "asap", "now", "instantly",
         "critical", "emergency", "crucial", "dire", "pressing"]
     }
     body = extract_body(file_name)
 
-    for word in
-    score = 0.0
-    return score
+    for word in body.split():
+        if word in implications:
+            score += 1.0
+            list(indicators).append(f"{word} was detected in the message body.")
+
+    return score, indicators
 
 
 # Messages that are unlikely to be spam/phishing attacks. Credibility may vary
@@ -136,12 +149,11 @@ def main():
     print("SkeptiScore will now check the email for suspicious contents. Please wait...")
     print("Checking sender identity...")
     print(file_name)  #testing
-    score1 = check_sender(message, indicators)
+    score1, indicators = check_sender(message, indicators)
     print("Done.")
     print("Checking message contents...")
-    score2 = check_message(message, indicators)
+    score2, indicators = check_message(message, indicators)
     print("Done.")
-    score2 = check_message(message, indicators)
     final_score = score1 + score2
     print("Determining final results...")
     show_results(final_score, indicators)
