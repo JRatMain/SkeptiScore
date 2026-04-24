@@ -1,7 +1,6 @@
 # determine how close a sender is to a well-known name
 
 
-import Levenshtein
 # Python email module to read emails. It's also possible to make them, but this won't be necessary here.
 # Tools to extract email info
 from email import policy
@@ -44,9 +43,9 @@ def normalize_name(name):
 # compared to unknown senders
 def check_sender(message, indicators):
     score = 0.0
-    # must be kept simple; I can't dedicate 80,000 lines for every company sadly
-    # plus i would get carpal tunnel just from typing this
-    # Constant variable; will not change in the code
+    # must be kept simple; I can't dedicate 80,000 lines for every company (sadly)
+    # plus i would get carpal tunnel just from typing this... anyway...
+    # Constant variable; will not change
     TRUSTED_SENDERS = {
         "paypal": ["paypal.com"],
         "microsoft": ["microsoft.com", "account.microsoft.com"],
@@ -60,10 +59,28 @@ def check_sender(message, indicators):
     return score
 
 
+def extract_body(file_name):
+    if file_name.is_multipart():
+        for part in file_name.walk():  # line autocomplete from pycharm is very helpful here!
+            content_type = part.get_content_type()
+            content_disposition = part.get("Content-Disposition")
+
+            if "attachment" in content_disposition:
+                continue
+            if content_type == "text/plain":
+                return part.getcontent()
+            if content_type == "text/html":
+                text = BeautifulSoup()
 # Checks the message for words that imply urgency. If any are detected, it immediately adds to the
 # total score.
 def check_message(file_name, indicators):
-    pass
+    implications = { #list of words that imply urgency
+        ["immediately", "urgent", "asap", "now", "instantly",
+        "critical", "emergency", "crucial", "dire", "pressing"]
+    }
+    body = extract_body(file_name)
+
+    for word in
     score = 0.0
     return score
 
@@ -78,7 +95,7 @@ def not_sus(indicators):
         print(indicator)
 
 
-# Messages that have suspicious attributes (domain mismatch, urgent language, etc)
+# Messages that have suspicious attributes (domain mismatch, urgent language, etc.)
 # Again, credibility may vary; it might be real, it might not.
 def maybe_sus(indicators):
     print("The message has some suspicious qualities. Here are some possible indicators:")
@@ -107,7 +124,7 @@ def show_results(final_score, indicators):
 
 def load_msg(file_name):
     with open(file_name, "rb") as msg:
-        return BytesParser(policy=policy.default).parse(msg)
+        return BytesParser(policy=policy.default).parse(msg) # parses each byte and returns
 
 
 def main():
