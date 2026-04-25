@@ -5,6 +5,7 @@ import string
 from email import policy
 from email.parser import BytesParser
 from email.utils import parseaddr
+from time import sleep
 
 # tool to extract HTML info
 from bs4 import BeautifulSoup
@@ -159,6 +160,10 @@ def show_results(final_score, indicators):
         maybe_sus(indicators)
     elif final_score > 5.0:
         very_sus(indicators)
+        if final_score > 10.0:
+            final_score = 10.0
+    return final_score
+
 
 
 def load_msg(file_name):
@@ -174,15 +179,17 @@ def main():
     print()
     print("SkeptiScore will now check the email for suspicious contents. Please wait...")
     print("Checking sender identity...")
-    print(file_name)  #testing
     score1, indicators = check_sender(message, indicators)
     print("Done.")
+    sleep(1)
     print("Checking message contents...")
     score2, indicators = check_message(message, indicators)
     print("Done.")
+    sleep(1)
     final_score = score1 + score2
     print("Determining final results...")
-    show_results(final_score, indicators)
+    final_score = show_results(final_score, indicators)
+    print(f"The final SkeptiScore for this email is {final_score} out of 10.")
 
 
 if __name__ == "__main__":
