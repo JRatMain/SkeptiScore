@@ -1,13 +1,14 @@
-# determine how close a sender is to a well-known name
-
-
+# work with strings in Python
+import string
 # Python email module to read emails. It's also possible to make them, but this won't be necessary here.
 # Tools to extract email info
 from email import policy
 from email.parser import BytesParser
 from email.utils import parseaddr
 
+# tool to extract HTML info
 from bs4 import BeautifulSoup
+# determine how close two strings are to each other (assuming they're the same length)
 import Levenshtein
 
 def greeting():
@@ -26,7 +27,7 @@ def greeting():
     """
 
     print(name)
-    # A word of warning: please DO NOT use this program in a sensitive production environment.
+    # A small word of warning: please DO NOT use this program in a sensitive production environment.
     # I will not be held responsible for any damage that may be caused by misuse of this program;
     # see the MIT license for more information.
 
@@ -58,6 +59,19 @@ def check_sender(message, indicators):
 
     from_domain = get_domain(from_addr)
 
+    normalized_name = normalize_name(from_name)
+
+    for company, domains in TRUSTED_SENDERS.items():
+        for TRUSTED_DOMAIN in domains:
+            if Levenshtein.distance(from_domain, TRUSTED_DOMAIN) > 1:
+                score += 2.0
+                indicators.append(f"Sender domain {from_domain} is very similar to trusted domain {TRUSTED_DOMAIN}.")
+        if company == normalized_name:
+            if from_domain not in domains:
+                score += 3.0
+                indicators.append(
+                    f"Sender claims to be {company.title()} but uses an unfamiliar domain {from_domain}")
+
     return score, indicators
 
 # extracts body information from the email message
@@ -65,36 +79,47 @@ def extract_body(file_name):
     if file_name.is_multipart():
         for part in file_name.walk():  # line autocomplete from pycharm is very helpful here!
             content_type = part.get_content_type()
-            content_disposition = part.get("Content-Disposition")
+            content_disposition = part.get("Content-Disposition", "")
 
-            if "attachment" in content_disposition:
-                continue
-            if content_type == "text/plain":
-                return part.getcontent()
-            if content_type == "text/html":
-                html = part.getcontent()
-                text = BeautifulSoup(html, "html.parser").get_text()
+            if "attachment" in content_disposition.lower():
+                continue # ignore attachments like photos or PDF files
+            if content_type == "text/plain": # return plaintext emails
+                return part.get_content()
+            if content_type == "text/html": #convert HTML into plaintext. we don't need HTML code.
+                html = part.get_content()
+                text = BeautifulSoup(html, "html.parser").get_text(True)
                 return text
     else:
         return file_name.get_content()
     return None
 
+#normalize body text so punctuation doesn't mess with detection
+def normalize_body(text):
+    text = text.lower()
+    translator = str.maketrans({char: " " for char in string.punctuation})
+    return text.translate(translator)
 
 # Checks the message for words that imply urgency. If any are detected, it immediately adds to the
-# total score.
+# total score, avoiding duplicate words.
 def check_message(file_name, indicators):
     score = 0.0
-    implications = { #list of words that imply urgency
-        "words": ["immediately", "urgent", "asap", "now", "instantly",
-        "critical", "emergency", "crucial", "dire", "pressing"]
+    detected_words = set()
+    implications = { # set of words that imply urgency
+        "immediately", "urgent", "asap", "now", "instantly",
+        "critical", "emergency", "crucial", "dire", "pressing"
     }
     body = extract_body(file_name)
 
-    for word in body.split():
+    if not body:
+        return score, indicators
+
+    for word in normalize_body(body).split():
         if word in implications:
+            if word in detected_words:
+                continue
             score += 1.0
             list(indicators).append(f"{word} was detected in the message body.")
-
+            detected_words.add(word)
     return score, indicators
 
 
