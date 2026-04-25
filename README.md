@@ -19,7 +19,7 @@
 Install the required dependencies:
 
 ```bash
-pip install -r installation.txt
+pip install -r requirements.txt
 ```
 ## Usage
 Simply run the program.
