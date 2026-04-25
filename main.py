@@ -41,13 +41,12 @@ def normalize_name(name):
 
 
 # First loads the sender address to compare it to a dictionary of known companies. If none match
-# It will add 2.0 to the score with a message of "unkown domain/sender"
 # The Levenshtein distance will be calculated as well; minor differences in the message will give it a higher score
 # compared to unknown senders
 def check_sender(message, indicators):
     score = 0.0
     # must be kept simple; I can't dedicate 80,000 lines for every company (sadly)
-    # plus i would get carpal tunnel just from typing this... anyway...
+    # plus i would get carpal tunnel just from typing all that... anyway...
     # Constant variable; will not change
     TRUSTED_SENDERS = {
         "paypal": ["paypal.com"],
@@ -141,9 +140,9 @@ def maybe_sus(indicators):
         print(indicator)
 
 
-# Messages that have too many suspicious attributes to ignore (
+# Messages that have too many suspicious attributes to ignore
 def very_sus(indicators):
-    print("This message is likely very suspicious. Here are some possible indicators:")
+    print("This message is likely to be suspicious. Here are some possible indicators:")
     print()
     for indicator in indicators:
         print(indicator)
