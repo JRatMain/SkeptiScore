@@ -62,7 +62,7 @@ def check_sender(message, indicators):
 
     for company, domains in TRUSTED_SENDERS.items():
         for TRUSTED_DOMAIN in domains:
-            if Levenshtein.distance(from_domain, TRUSTED_DOMAIN) > 1:
+            if Levenshtein.distance(from_domain, TRUSTED_DOMAIN) == 1:
                 score += 2.0
                 indicators.append(f"Sender domain {from_domain} is very similar to trusted domain {TRUSTED_DOMAIN}.")
         if company == normalized_name:
@@ -117,7 +117,7 @@ def check_message(file_name, indicators):
             if word in detected_words:
                 continue
             score += 1.0
-            list(indicators).append(f"{word} was detected in the message body.")
+            indicators.append(f"{word} was detected in the message body.")
             detected_words.add(word)
     return score, indicators
 
@@ -125,10 +125,11 @@ def check_message(file_name, indicators):
 # Messages that are unlikely to be spam/phishing attacks. Credibility may vary
 def not_sus(indicators):
     print("It is unlikely this message is suspicious. Here are some possible indicators:")
+    if not indicators:
+        print("No suspicious qualities were detected.")
+        return
+
     for indicator in indicators:
-        if len(indicator) == 0:
-            print("No indicators of suspicious messages were found.")
-            break
         print(indicator)
 
 
