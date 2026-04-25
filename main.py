@@ -63,15 +63,15 @@ def check_sender(message, indicators):
     normalized_name = normalize_name(from_name)
 
     for company, domains in TRUSTED_SENDERS.items():
-        for TRUSTED_DOMAIN in domains:
-            if Levenshtein.distance(from_domain, TRUSTED_DOMAIN) == 1:
+        for domain in domains:
+            if Levenshtein.distance(from_domain, domain) == 1:
                 score += 2.0
-                indicators.append(f"Sender domain {from_domain} is very similar to trusted domain {TRUSTED_DOMAIN}.")
+                indicators.append(f"Sender domain {from_domain} is very similar to trusted domain {domain}.")
         if company == normalized_name:
             if from_domain not in domains:
                 score += 3.0
                 indicators.append(
-                    f"Sender claims to be {company.title()} but uses an unfamiliar domain {from_domain}")
+                    f"Sender claims to be {company.title()} but uses the unfamiliar domain {from_domain}")
 
     return score, indicators
 

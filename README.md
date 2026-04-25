@@ -1,2 +1,3 @@
 ##SkeptiScore
-#An email parser to detect spam and phishing.
+
+#A modular email parser to detect spam and phishing.
