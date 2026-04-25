@@ -12,6 +12,7 @@ from bs4 import BeautifulSoup
 import Levenshtein
 
 def greeting():
+    # ASCII art made by ChatGPT.
     name = r"""
       _____ _               _   _  _____                      
      / ____| |             | | (_)/ ____|                     
