@@ -1,0 +1,24 @@
+From: Reports <reports@example.org>
+To: someone@example.com
+Subject: The report you asked for
+Date: Thu, 6 Feb 2026 10:15:00 -0500
+Message-ID: <attachment-0001@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/mixed; boundary="mix-boundary-1"
+
+--mix-boundary-1
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+Content-Disposition: attachment; filename="notes.txt"
+
+urgent immediately asap critical emergency
+
+--mix-boundary-1
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Hello,
+
+Here is the quarterly report you asked for. No rush on reviewing it.
+
+--mix-boundary-1--

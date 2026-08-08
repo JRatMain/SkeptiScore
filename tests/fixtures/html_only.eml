@@ -1,0 +1,20 @@
+From: Notifications <notify@example.org>
+To: someone@example.com
+Subject: Action needed
+Date: Wed, 5 Feb 2026 12:30:00 -0500
+Message-ID: <html-only-0001@example.org>
+MIME-Version: 1.0
+Content-Type: multipart/alternative; boundary="alt-boundary-1"
+
+--alt-boundary-1
+Content-Type: text/html; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+<html>
+  <body>
+    <h1>Attention</h1>
+    <p>This request is <b>urgent</b> and needs a reply.</p>
+  </body>
+</html>
+
+--alt-boundary-1--

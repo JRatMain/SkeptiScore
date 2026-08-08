@@ -1,0 +1,12 @@
+From: Microsoft Account <no-reply@mail.example.net>
+To: someone@example.com
+Subject: Unusual sign-in activity
+Date: Tue, 4 Feb 2026 03:41:00 -0500
+Message-ID: <impersonation-0001@mail.example.net>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+We detected a problem with your sign-in.
+
+Please verify your account immediately and act now to avoid permanent closure.
