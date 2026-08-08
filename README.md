@@ -6,8 +6,9 @@
 
 - Checks sender domains against a small list
 - Detects possible lookalike domains
-- Scans message bodies for urgent or suspicious language
-- Reports warning signs alongside a score from 1 to 10.
+- Flags messages that claim to be a known company from an unfamiliar domain
+- Scans message bodies for urgent language and phrasing
+- Reports warning signs alongside a score from 0 to 10.
 
 ## Requirements
 - Python 3.x
@@ -22,25 +23,51 @@ Install the required dependencies:
 pip install -r requirements.txt
 ```
 ## Usage
-Simply run the program.
+Pass the email file straight to the program:
+```bash
+python3 main.py samples/sample.eml
+```
+Or run it with no arguments and you will be prompted for a file name:
 ```bash
 python3 main.py
 ```
-You will be prompted to enter the name of an email file:
-
 ```text
-sample.eml
+samples/sample.eml
 ```
+
+Add `--quiet` to skip the banner and the progress pauses, which is handy for scripts:
+
+```bash
+python3 main.py samples/sample.eml --quiet
+```
+
+The program exits with status `0` on a successful scan and `1` if the file cannot be read.
 
 ## How it works
 SkeptiScore currently checks for:
-- Suspicious sender domains
-- urgent language in the message body
+- Missing or unreadable sender addresses
+- Suspicious sender domains that look like trusted ones
+- Senders whose display name claims a company their domain doesn't belong to
+- Urgent language in the message body
+
+Points are added for each warning sign and the total is capped at 10. A total of 2 or less
+reads as unlikely to be suspicious, up to 5 as somewhat suspicious, and above 5 as likely
+suspicious.
+
+## Running the tests
+
+```bash
+pip install -r requirements-dev.txt
+pytest
+```
+
+The suite runs against real `.eml` files in `tests/fixtures/`, one per behavior being checked.
 
 ## Limitations
 - This is a heuristic tool and will not have guaranteed results.
 - Trusted sender coverage is VERY limited
 - False positives and false negatives are possible.
+- Nothing here verifies SPF, DKIM, or DMARC, so a forged header will not be caught.
 - Please do not use this program in a production environment
 
 ## License

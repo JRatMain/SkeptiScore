@@ -1,0 +1,18 @@
+From: PayPal Service <security@paypa1-alerts.com>
+To: someone@example.com
+Subject: Your account has been limited
+Date: Fri, 7 Feb 2026 02:18:00 -0500
+Message-ID: <sample-0001@paypa1-alerts.com>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Dear Customer,
+
+We detected a critical problem with your account and it has been limited.
+
+Please verify your account immediately. This is your final notice -- act now
+or access will be removed permanently.
+
+Sincerely,
+The Security Team
