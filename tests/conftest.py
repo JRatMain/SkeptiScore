@@ -34,11 +34,12 @@ def load_fixture(fixture_path):
 
 @pytest.fixture
 def score_fixture(load_fixture):
-    """Run both checks against a fixture and return (score, indicators)."""
+    """Run every built-in check against a fixture and return (score, indicators)."""
     def _score(name):
         message = load_fixture(name)
         indicators = []
         score = main.check_sender(message, indicators)
         score += main.check_message(message, indicators)
+        score += main.check_authentication(message, indicators)
         return score, indicators
     return _score

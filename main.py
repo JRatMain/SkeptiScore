@@ -1,5 +1,9 @@
 # parse command line options so the program can be run without sitting at a prompt
 import argparse
+# lets --model pull in a scoring function that lives outside this file
+import importlib
+# pick the spf/dkim/dmarc results out of the authentication header
+import re
 # work with strings in Python
 import string
 # used to exit with a status code when something goes wrong
@@ -43,6 +47,20 @@ URGENCY_PHRASES = (
 # how close a domain has to be to a trusted one before we call it a lookalike. A distance of 0 is
 # the real thing, and anything past 2 is a genuinely different domain rather than a typo.
 MAX_LOOKALIKE_DISTANCE = 2
+
+# What a failed authentication check is worth. Only failures score: an Authentication-Results header
+# is plain text that some other machine wrote, so in a saved .eml a "pass" is worth exactly nothing
+# -- anyone can type one. A failure is different, because nobody forges a failure onto their own mail.
+# dmarc weighs the most: it failing means the domain in the From line didn't authenticate at all.
+AUTH_FAILURE_SCORES = {
+    "dmarc": {"fail": 2.5, "permerror": 1.0},
+    "dkim": {"fail": 1.5, "permerror": 0.5},
+    "spf": {"fail": 1.5, "softfail": 0.5, "permerror": 0.5},
+}
+
+# the most a --model plugin is allowed to contribute. Someone else's scorer shouldn't be able to
+# swamp the built in checks or push the total somewhere the verdict bands don't expect.
+MODEL_MAX_POINTS = 3.0
 
 
 def greeting():
@@ -181,6 +199,72 @@ def check_message(message, indicators):
     return score
 
 
+# Digs the spf/dkim/dmarc verdict out of an Authentication-Results header. Mail servers write these
+# in a loose format, so a small regex beats trying to parse the whole grammar.
+def read_auth_result(header, method):
+    found = re.search(rf"\b{method}\s*=\s*([a-z]+)", header, re.IGNORECASE)
+    return found.group(1).lower() if found else None
+
+
+# Reads the authentication results that the receiving mail server recorded.
+#
+# Worth being clear about what this does and doesn't do: it does NOT verify anything. It reads a
+# header that some other machine wrote, and in a file sitting on your disk that header could say
+# anything at all. That's why only failures score. We also read just the first of these headers --
+# the topmost one is the one your own mail server added, and anything below it came from a hop
+# further upstream that we have even less reason to trust.
+def check_authentication(message, indicators):
+    score = 0.0
+    headers = message.get_all("Authentication-Results")
+    header = headers[0] if headers else ""
+
+    for method, results in AUTH_FAILURE_SCORES.items():
+        result = read_auth_result(header, method)
+
+        # some servers only report spf separately, in its own header
+        if result is None and method == "spf":
+            received_spf = message.get("Received-SPF", "")
+            if received_spf:
+                result = received_spf.strip().split()[0].lower()
+
+        # nothing reported, or it passed. Either way there's nothing to add: a pass here is not
+        # evidence that the mail is genuine, it just means we have no complaint to record.
+        if result is None or result not in results:
+            continue
+
+        score += results[result]
+        indicators.append(f"The mail server reported {method.upper()} {result} for this message.")
+
+    return score
+
+
+# Pulls in a scoring function from outside this file, so a trained model can join in without
+# this project having to depend on any of the machine learning libraries itself. The spec looks
+# like "package.module:function".
+def load_model(spec):
+    module_name, separator, attribute = spec.partition(":")
+    if not separator or not module_name or not attribute:
+        raise ValueError(f"expected a spec shaped like 'module:function', got '{spec}'")
+
+    module = importlib.import_module(module_name)
+    model = getattr(module, attribute, None)
+    if model is None:
+        raise AttributeError(f"'{module_name}' has no attribute '{attribute}'")
+    if not callable(model):
+        raise TypeError(f"'{spec}' is not callable")
+    return model
+
+
+# Runs a loaded model as though it were one more check. It gets the same (message, indicators)
+# arguments every other check gets and returns a float, so there's no separate plugin concept to
+# learn -- and whatever it returns gets clamped, because it isn't our code.
+def check_model(model, message, indicators):
+    score = float(model(message, indicators))
+    if score < 0.0:
+        return 0.0
+    return min(score, MODEL_MAX_POINTS)
+
+
 # Messages that are unlikely to be spam/phishing attacks. Credibility may vary
 def not_sus(indicators):
     print("It is unlikely this message is suspicious. Here are some possible indicators:")
@@ -242,6 +326,12 @@ def parse_args(argv=None):
         action="store_true",
         help="skip the banner and the progress pauses. Handy for scripts and tests.",
     )
+    parser.add_argument(
+        "--model",
+        metavar="MODULE:FUNCTION",
+        help="an extra scoring function to run, for example models.example_scorer:score. "
+             "It receives the parsed message and the indicator list and returns a float.",
+    )
     return parser.parse_args(argv)
 
 
@@ -250,6 +340,16 @@ def main(argv=None):
 
     if not args.quiet:
         greeting()
+
+    # sort the model out before anything else, so a typo in the spec doesn't surface only after
+    # we've prompted for a file and scanned it
+    model = None
+    if args.model:
+        try:
+            model = load_model(args.model)
+        except (ImportError, AttributeError, TypeError, ValueError) as error:
+            print(f"Could not load the model '{args.model}': {error}")
+            return 1
 
     file_name = args.email_file
     if not file_name:
@@ -270,14 +370,29 @@ def main(argv=None):
     print()
     print("SkeptiScore will now check the email for suspicious contents. Please wait...")
     print("Checking sender identity...")
-    score1 = check_sender(message, indicators)
+    final_score = check_sender(message, indicators)
     print("Done.")
     sleep(delay)
     print("Checking message contents...")
-    score2 = check_message(message, indicators)
+    final_score += check_message(message, indicators)
     print("Done.")
     sleep(delay)
-    final_score = score1 + score2
+    print("Checking authentication results...")
+    final_score += check_authentication(message, indicators)
+    print("Done.")
+    sleep(delay)
+
+    if model:
+        print("Asking the model...")
+        try:
+            final_score += check_model(model, message, indicators)
+        except Exception as error:
+            # somebody else's code just ran. If it blew up, say so plainly and carry on with the
+            # score the built in checks came up with rather than losing the whole scan.
+            print(f"The model '{args.model}' failed and was ignored: {error}")
+        print("Done.")
+        sleep(delay)
+
     print("Determining final results...")
     final_score = show_results(final_score, indicators)
     print(f"The final SkeptiScore for this email is {final_score} out of 10.")

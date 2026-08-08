@@ -1,0 +1,12 @@
+From: Reports <reports@example.org>
+Reply-To: Someone Else <collect@elsewhere.test>
+To: someone@example.com
+Subject: Weekly summary
+Date: Tue, 11 Feb 2026 09:00:00 -0500
+Message-ID: <reply-to-0001@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+The reply address points at a different domain than the sender. None of the built-in checks
+look at that, which makes this a good demonstration of what a plugged-in model can add.

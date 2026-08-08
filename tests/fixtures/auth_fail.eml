@@ -1,0 +1,11 @@
+Authentication-Results: mx.example.com; spf=fail smtp.mailfrom=example.org; dkim=fail header.d=example.org; dmarc=fail header.from=example.org
+From: Reports <reports@example.org>
+To: someone@example.com
+Subject: Weekly summary
+Date: Mon, 10 Feb 2026 09:05:00 -0500
+Message-ID: <auth-fail-0001@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Here is the weekly summary. Nothing needs your attention.

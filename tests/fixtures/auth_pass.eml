@@ -1,0 +1,11 @@
+Authentication-Results: mx.example.com; spf=pass smtp.mailfrom=example.org; dkim=pass header.d=example.org; dmarc=pass header.from=example.org
+From: Reports <reports@example.org>
+To: someone@example.com
+Subject: Weekly summary
+Date: Mon, 10 Feb 2026 09:00:00 -0500
+Message-ID: <auth-pass-0001@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+Here is the weekly summary. Nothing needs your attention.

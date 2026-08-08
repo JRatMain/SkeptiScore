@@ -1,0 +1,11 @@
+Received-SPF: Fail (mx.example.com: domain of example.org does not designate 203.0.113.7 as permitted sender)
+From: Reports <reports@example.org>
+To: someone@example.com
+Subject: Weekly summary
+Date: Mon, 10 Feb 2026 09:20:00 -0500
+Message-ID: <received-spf-0001@example.org>
+MIME-Version: 1.0
+Content-Type: text/plain; charset="utf-8"
+Content-Transfer-Encoding: 7bit
+
+This server reported SPF in its own header instead of in Authentication-Results.
